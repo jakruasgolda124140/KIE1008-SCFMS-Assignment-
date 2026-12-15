@@ -1,0 +1,70 @@
+ManagerDemo1
+M001
+ManagerDemo1
+1
+2
+Wei Tan
+R01
+wei@campus.test
+RequestDemo1
+1
+1
+Aina Lee
+T01
+aina@campus.test
+ServiceDemo1
+0
+R01
+RequestDemo1
+8
+J101
+Engineering Block B, Lab 2
+Lighting
+Two lights flicker above bench 4
+9
+1
+0
+M001
+ManagerDemo1
+3
+4
+5
+4
+J101
+2030-01-15
+4
+T01
+=
+5
+1
+0
+T01
+ServiceDemo1
+6
+1
+7
+1
+J101
+Inspected the two reported lights
+7
+2
+J101
+Replaced the faulty fittings and verified stable lighting
+6
+2
+J101
+0
+R01
+RequestDemo1
+9
+2
+J101
+0
+M001
+ManagerDemo1
+5
+2
+3
+4
+0
+0

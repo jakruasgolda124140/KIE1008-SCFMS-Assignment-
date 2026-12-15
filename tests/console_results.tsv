@@ -1,0 +1,43 @@
+First edition	ID	Scenario	Expected	Observed	Result
+A	C01	Run the example with all three menus	Complete J101, 5 events and empty FIFO	7 changes saved, all three roles and 5 events seen	PASS
+A	C02	Restart sample in other edition	Keep owner, technician, target, completion and history	Both formats read the same snapshot, no rewrite	PASS
+A	C03	First run, invalid login and menu input	Reject wrong types, role choices and empty dispatch	Two failed logins, bad inputs rejected and menu recovered	PASS
+A	C04	Register two requesters and two technicians	Save 4 and reject invalid user records	4 saved, duplicate, ID, email and removal errors shown	PASS
+A	C05	Remove both unused user types, then restart	Neither account can sign in	Both deleted IDs failed login after reload	PASS
+A	C06	Submit Z9, A2, B1, edit Z9 and cancel A2	Keep Z9 then B1 and reject a duplicate	Saved queue is Z9, B1 and cancelled history retained	PASS
+A	C07	Reload and search by all three fields	3 hits and exact-ID miss, punctuation survives	3 single hits, 1 miss, quotes and backslash retained	PASS
+A	C08	Another requester tries private access	Hide details, block changes and dispatch	No private text and identical saved bytes	PASS
+A	C09	Try invalid dispatch, due date, IDs and deletion	No queue movement and no save	Same snapshot and Z9 still first	PASS
+A	C10	Set overdue target, assign twice, change target	T1 gets Z9, T2 gets B1 and next dispatch fails	Both links and dates correct, empty queue blocked	PASS
+A	C11	Other technician and late requester attempt changes	Deny other jobs, late edit and cancellation	Three access denials, both late changes blocked	PASS
+A	C12	Record progress, complete and retry	Six events, terminal completion, no overdue flag	Two changes saved, repeat rejected and overdue list empty	PASS
+A	C13	Restart mixed active, completed and cancelled jobs	Active 1, completed 1, overdue 0, total 3	Filters matched, no closed reassignment or target edit	PASS
+A	C14	End input halfway through a form	Exit cleanly and preserve snapshot	EOF detected, saved bytes unchanged	PASS
+A	C15	Block temporary file with a directory	Report write failure and retain both files	Nonzero exit, no success message, both copies identical	PASS
+A	C16	Truncate primary, decline and then approve restore	Preserve damage and recover the previous save	Old In Progress job restored and damaged file preserved	PASS
+A	C17	Missing primary with a backup	Require explicit restore instead of new setup	Recovered byte-for-byte from the backup	PASS
+A	C18	Empty, junk, truncated and double-bad snapshots	Fail safely without initialization	All four invalid cases exited without overwriting data	PASS
+A	C19	14 malformed records with recomputed checksums	Reject broken links, order, events, duplicates and counts	All 14 failed semantic checks without rewriting files	PASS
+A	C20	Import original Member 1 users.txt and restart	Both imported accounts work and old file stays intact	R8 submitted and T8 saw the assignment in the other edition	PASS
+A	C21	Try incomplete legacy import	Reject without a partial database	No primary created	PASS
+B	C01	Run the example with all three menus	Complete J101, 5 events and empty FIFO	7 changes saved, all three roles and 5 events seen	PASS
+B	C02	Restart sample in other edition	Keep owner, technician, target, completion and history	Both formats read the same snapshot, no rewrite	PASS
+B	C03	First run, invalid login and menu input	Reject wrong types, role choices and empty dispatch	Two failed logins, bad inputs rejected and menu recovered	PASS
+B	C04	Register two requesters and two technicians	Save 4 and reject invalid user records	4 saved, duplicate, ID, email and removal errors shown	PASS
+B	C05	Remove both unused user types, then restart	Neither account can sign in	Both deleted IDs failed login after reload	PASS
+B	C06	Submit Z9, A2, B1, edit Z9 and cancel A2	Keep Z9 then B1 and reject a duplicate	Saved queue is Z9, B1 and cancelled history retained	PASS
+B	C07	Reload and search by all three fields	3 hits and exact-ID miss, punctuation survives	3 single hits, 1 miss, quotes and backslash retained	PASS
+B	C08	Another requester tries private access	Hide details, block changes and dispatch	No private text and identical saved bytes	PASS
+B	C09	Try invalid dispatch, due date, IDs and deletion	No queue movement and no save	Same snapshot and Z9 still first	PASS
+B	C10	Set overdue target, assign twice, change target	T1 gets Z9, T2 gets B1 and next dispatch fails	Both links and dates correct, empty queue blocked	PASS
+B	C11	Other technician and late requester attempt changes	Deny other jobs, late edit and cancellation	Three access denials, both late changes blocked	PASS
+B	C12	Record progress, complete and retry	Six events, terminal completion, no overdue flag	Two changes saved, repeat rejected and overdue list empty	PASS
+B	C13	Restart mixed active, completed and cancelled jobs	Active 1, completed 1, overdue 0, total 3	Filters matched, no closed reassignment or target edit	PASS
+B	C14	End input halfway through a form	Exit cleanly and preserve snapshot	EOF detected, saved bytes unchanged	PASS
+B	C15	Block temporary file with a directory	Report write failure and retain both files	Nonzero exit, no success message, both copies identical	PASS
+B	C16	Truncate primary, decline and then approve restore	Preserve damage and recover the previous save	Old In Progress job restored and damaged file preserved	PASS
+B	C17	Missing primary with a backup	Require explicit restore instead of new setup	Recovered byte-for-byte from the backup	PASS
+B	C18	Empty, junk, truncated and double-bad snapshots	Fail safely without initialization	All four invalid cases exited without overwriting data	PASS
+B	C19	14 malformed records with recomputed checksums	Reject broken links, order, events, duplicates and counts	All 14 failed semantic checks without rewriting files	PASS
+B	C20	Import original Member 1 users.txt and restart	Both imported accounts work and old file stays intact	R8 submitted and T8 saw the assignment in the other edition	PASS
+B	C21	Try incomplete legacy import	Reject without a partial database	No primary created	PASS

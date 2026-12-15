@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes" ?>
+<CodeBlocks_project_file>
+  <FileVersion major="1" minor="6"/>
+  <Project>
+    <Option title="SCFMS_B_Multi"/>
+    <Option pch_mode="2"/>
+    <Option compiler="gcc"/>
+    <Build>
+      <Target title="Debug">
+        <Option output="bin/Debug/SCFMS" prefix_auto="1" extension_auto="1"/>
+        <Option working_dir="."/>
+        <Option object_output="obj/Debug/"/>
+        <Option type="1"/>
+        <Option compiler="gcc"/>
+        <Compiler><Add option="-g"/></Compiler>
+      </Target>
+      <Target title="Release">
+        <Option output="bin/Release/SCFMS" prefix_auto="1" extension_auto="1"/>
+        <Option working_dir="."/>
+        <Option object_output="obj/Release/"/>
+        <Option type="1"/>
+        <Option compiler="gcc"/>
+        <Compiler><Add option="-O2"/></Compiler>
+      </Target>
+    </Build>
+    <Compiler>
+      <Add option="-std=c++17"/>
+      <Add option="-Wall"/>
+      <Add option="-Wextra"/>
+      <Add option="-Wpedantic"/>
+      <Add option="-Wconversion"/>
+      <Add option="-Wshadow=local"/>
+    </Compiler>
+    <Unit filename="M1_Original/Person.cpp"/>
+    <Unit filename="M1_Original/Person.h"/>
+    <Unit filename="M1_Original/UserManagement.cpp"/>
+    <Unit filename="M1_Original/UserManagement.h"/>
+    <Unit filename="M2_Requests/MaintenanceRequest.cpp"/>
+    <Unit filename="M2_Requests/MaintenanceRequest.h"/>
+    <Unit filename="M2_Requests/RequesterMenu.cpp"/>
+    <Unit filename="M2_Requests/Requests.cpp"/>
+    <Unit filename="M3_Dispatch/Dispatch.cpp"/>
+    <Unit filename="M3_Dispatch/ManagerMenu.cpp"/>
+    <Unit filename="M3_Dispatch/PendingQueue.cpp"/>
+    <Unit filename="M3_Dispatch/PendingQueue.h"/>
+    <Unit filename="M4_Service/HistoryValidation.cpp"/>
+    <Unit filename="M4_Service/Service.cpp"/>
+    <Unit filename="M4_Service/ServiceHistory.cpp"/>
+    <Unit filename="M4_Service/ServiceHistory.h"/>
+    <Unit filename="M4_Service/TechnicianMenu.cpp"/>
+    <Unit filename="M5_Integration/Console.cpp"/>
+    <Unit filename="M5_Integration/LegacyImport.cpp"/>
+    <Unit filename="M5_Integration/Persistence.cpp"/>
+    <Unit filename="M5_Integration/Persistence.h"/>
+    <Unit filename="Shared/Accounts.cpp"/>
+    <Unit filename="Shared/Console.h"/>
+    <Unit filename="Shared/Credentials.cpp"/>
+    <Unit filename="Shared/Credentials.h"/>
+    <Unit filename="Shared/MaintenanceSystem.h"/>
+    <Unit filename="Shared/Validation.cpp"/>
+    <Unit filename="Shared/Validation.h"/>
+    <Unit filename="main.cpp"/>
+  </Project>
+</CodeBlocks_project_file>

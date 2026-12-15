@@ -1,0 +1,33 @@
+Verified 14 December 2026 with GNU g++ 14.2.0 on Linux
+Identical Person.cpp 7d24b0dd6ebd47365db4ce1ecf1324d5136b5ae6f019816f59032408a4c8d04a
+Identical UserManagement.h 952a0f4879f80fb5abb6ffb4b66fe63f8ef456c39906668369fbe2345a3adf8e
+Identical Person.h cc736dfd339f4971271b4b5c7dac5a9f9fd957eb56b217ef2ccf1152ba7998c0
+Identical UserManagement.cpp 1746a4b55c48a690016e66d792537f8676d3e10c44b02f598c9aab1e4dae3d4a
+A_Single 1 units, 1 compilation units
+GCC Debug build from project file passed
+B_Multi 29 units, 19 compilation units
+GCC Debug build from project file passed
+Console tests passed for matched .cbp sources and flags
+
+Building san_multi
+Building san_single
+Building single
+Building multi
+Built all four app targets.
+
+D01	Both empty operations threw and removal returned false
+D02	All unlink positions, refill and 10000 ordered dequeues passed
+D03	Visited 10000 history nodes in order and destroyed the list
+D04	Two leap dates accepted and eleven invalid dates rejected
+D05	Matched both published PBKDF2 reference prefixes
+D06	Unknown login, unsigned submission and manager bypasses rejected
+D07	Duplicate, stale login and non-manager operations rejected via API
+D08	Cancelled ID reserved, edits guarded and private search empty
+D09	Failed dispatches left J9 pending at the head
+D10	Due boundary correct, J9 then J1 assigned and linked deletions blocked
+D11	Cross-user edits, blank notes and repeat completion blocked, six events retained
+D12	One active, one completed, technician loads 0 and 1, no closed dispatch
+Ordinary C++ allocations 1781893, releases 1781893
+
+The count covers the direct test suite. ASan and UBSan ran separately.
+LeakSanitizer could not attach here. The Code::Blocks GUI was not exercised.

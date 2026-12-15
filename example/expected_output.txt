@@ -1,0 +1,251 @@
+Output from example/workflow.in on 2026-12-14. The working path is abbreviated.
+Redirected input is not echoed. Local dates will depend on your computer.
+
+SMART CAMPUS FACILITY MAINTENANCE SYSTEM
+Data file: <working directory>/scfms.txt
+Local date: 2026-12-14
+Use fictional data only. Console passphrases are visible.
+First run | Campus Manager (M001)
+Set M001 demo passphrase (8-64 bytes) > Manager saved. Log in to continue.
+
+Enter user ID (0 to exit) > Passphrase > Welcome, Campus Manager!
+
+--- Facility Manager Menu ---
+1. Register a user
+2. Remove a user
+3. Review and search maintenance requests
+4. Assign the next pending request
+5. View jobs, target dates and overdue requests
+0. Log out
+Choice > 1 Technician   2 Requester
+Choice > Full name > User ID > Email > Demo passphrase (8-64 bytes, visible) > Saved.
+
+--- Facility Manager Menu ---
+1. Register a user
+2. Remove a user
+3. Review and search maintenance requests
+4. Assign the next pending request
+5. View jobs, target dates and overdue requests
+0. Log out
+Choice > 1 Technician   2 Requester
+Choice > Full name > User ID > Email > Demo passphrase (8-64 bytes, visible) > Saved.
+
+--- Facility Manager Menu ---
+1. Register a user
+2. Remove a user
+3. Review and search maintenance requests
+4. Assign the next pending request
+5. View jobs, target dates and overdue requests
+0. Log out
+Choice > 
+Enter user ID (0 to exit) > Passphrase > Welcome, Wei Tan!
+
+--- Requester Menu ---
+8. Submit a maintenance request
+9. View my requests and their status
+10. Update my request
+11. Cancel my request
+0. Log out
+Choice > Request ID > Campus location > Problem category > Description > [J101] Pending | Engineering Block B, Lab 2 | Lighting
+  Requester R01 | Technician - | Target unset
+  Two lights flicker above bench 4
+Saved.
+
+--- Requester Menu ---
+8. Submit a maintenance request
+9. View my requests and their status
+10. Update my request
+11. Cancel my request
+0. Log out
+Choice > 1 My requests   2 History   3 Search my requests
+Choice > [J101] Pending | Engineering Block B, Lab 2 | Lighting
+  Requester R01 | Technician - | Target unset
+  Two lights flicker above bench 4
+Matches 1
+
+--- Requester Menu ---
+8. Submit a maintenance request
+9. View my requests and their status
+10. Update my request
+11. Cancel my request
+0. Log out
+Choice > 
+Enter user ID (0 to exit) > Passphrase > Welcome, Campus Manager!
+
+--- Facility Manager Menu ---
+1. Register a user
+2. Remove a user
+3. Review and search maintenance requests
+4. Assign the next pending request
+5. View jobs, target dates and overdue requests
+0. Log out
+Choice > 1 All requests   2 History   3 Search   4 Pending FIFO   5 Users and workloads
+Choice > Pending FIFO (1), next first
+1. J101
+
+--- Facility Manager Menu ---
+1. Register a user
+2. Remove a user
+3. Review and search maintenance requests
+4. Assign the next pending request
+5. View jobs, target dates and overdue requests
+0. Log out
+Choice > 1 Active   2 Completed   3 Overdue   4 Set target date
+Choice > Request ID > Target YYYY-MM-DD > [J101] Pending | Engineering Block B, Lab 2 | Lighting
+  Requester R01 | Technician - | Target 2030-01-15
+  Two lights flicker above bench 4
+Saved.
+
+--- Facility Manager Menu ---
+1. Register a user
+2. Remove a user
+3. Review and search maintenance requests
+4. Assign the next pending request
+5. View jobs, target dates and overdue requests
+0. Log out
+Choice > Next in FIFO
+[J101] Pending | Engineering Block B, Lab 2 | Lighting
+  Requester R01 | Technician - | Target 2030-01-15
+  Two lights flicker above bench 4
+M001 | Facility Manager | Campus Manager | manager@campus.edu
+R01 | Requester | Wei Tan | wei@campus.test
+T01 | Technician | Aina Lee | aina@campus.test | Open jobs 0
+Technician ID > Target YYYY-MM-DD (= keeps an existing date) > [J101] In Progress | Engineering Block B, Lab 2 | Lighting
+  Requester R01 | Technician T01 | Target 2030-01-15
+  Two lights flicker above bench 4
+Saved.
+
+--- Facility Manager Menu ---
+1. Register a user
+2. Remove a user
+3. Review and search maintenance requests
+4. Assign the next pending request
+5. View jobs, target dates and overdue requests
+0. Log out
+Choice > 1 Active   2 Completed   3 Overdue   4 Set target date
+Choice > [J101] In Progress | Engineering Block B, Lab 2 | Lighting
+  Requester R01 | Technician T01 | Target 2030-01-15
+  Two lights flicker above bench 4
+Matches 1
+
+--- Facility Manager Menu ---
+1. Register a user
+2. Remove a user
+3. Review and search maintenance requests
+4. Assign the next pending request
+5. View jobs, target dates and overdue requests
+0. Log out
+Choice > 
+Enter user ID (0 to exit) > Passphrase > Welcome, Aina Lee!
+
+--- Technician Menu ---
+6. View my assigned jobs
+7. Update job status and enter repair notes
+0. Log out
+Choice > 1 My jobs   2 History   3 Overdue   4 Search my jobs
+Choice > [J101] In Progress | Engineering Block B, Lab 2 | Lighting
+  Requester R01 | Technician T01 | Target 2030-01-15
+  Two lights flicker above bench 4
+Matches 1
+
+--- Technician Menu ---
+6. View my assigned jobs
+7. Update job status and enter repair notes
+0. Log out
+Choice > 1 Add progress note   2 Complete job
+Choice > Request ID > Progress notes > [J101] In Progress | Engineering Block B, Lab 2 | Lighting
+  Requester R01 | Technician T01 | Target 2030-01-15
+  Two lights flicker above bench 4
+Saved.
+
+--- Technician Menu ---
+6. View my assigned jobs
+7. Update job status and enter repair notes
+0. Log out
+Choice > 1 Add progress note   2 Complete job
+Choice > Request ID > Final repair notes > [J101] Completed | Engineering Block B, Lab 2 | Lighting
+  Requester R01 | Technician T01 | Target 2030-01-15
+  Two lights flicker above bench 4
+Saved.
+
+--- Technician Menu ---
+6. View my assigned jobs
+7. Update job status and enter repair notes
+0. Log out
+Choice > 1 My jobs   2 History   3 Overdue   4 Search my jobs
+Choice > Request ID > [J101] Completed | Engineering Block B, Lab 2 | Lighting
+  Requester R01 | Technician T01 | Target 2030-01-15
+  Two lights flicker above bench 4
+  Service history (5)
+  2026-12-14 | R01 | New -> Pending | Submitted
+  2026-12-14 | M001 | Pending -> Pending | Target 2030-01-15
+  2026-12-14 | M001 | Pending -> In Progress | Assigned to T01 | Target 2030-01-15
+  2026-12-14 | T01 | In Progress -> In Progress | Inspected the two reported lights
+  2026-12-14 | T01 | In Progress -> Completed | Replaced the faulty fittings and verified stable lighting
+
+--- Technician Menu ---
+6. View my assigned jobs
+7. Update job status and enter repair notes
+0. Log out
+Choice > 
+Enter user ID (0 to exit) > Passphrase > Welcome, Wei Tan!
+
+--- Requester Menu ---
+8. Submit a maintenance request
+9. View my requests and their status
+10. Update my request
+11. Cancel my request
+0. Log out
+Choice > 1 My requests   2 History   3 Search my requests
+Choice > Request ID > [J101] Completed | Engineering Block B, Lab 2 | Lighting
+  Requester R01 | Technician T01 | Target 2030-01-15
+  Two lights flicker above bench 4
+  Service history (5)
+  2026-12-14 | R01 | New -> Pending | Submitted
+  2026-12-14 | M001 | Pending -> Pending | Target 2030-01-15
+  2026-12-14 | M001 | Pending -> In Progress | Assigned to T01 | Target 2030-01-15
+  2026-12-14 | T01 | In Progress -> In Progress | Inspected the two reported lights
+  2026-12-14 | T01 | In Progress -> Completed | Replaced the faulty fittings and verified stable lighting
+
+--- Requester Menu ---
+8. Submit a maintenance request
+9. View my requests and their status
+10. Update my request
+11. Cancel my request
+0. Log out
+Choice > 
+Enter user ID (0 to exit) > Passphrase > Welcome, Campus Manager!
+
+--- Facility Manager Menu ---
+1. Register a user
+2. Remove a user
+3. Review and search maintenance requests
+4. Assign the next pending request
+5. View jobs, target dates and overdue requests
+0. Log out
+Choice > 1 Active   2 Completed   3 Overdue   4 Set target date
+Choice > [J101] Completed | Engineering Block B, Lab 2 | Lighting
+  Requester R01 | Technician T01 | Target 2030-01-15
+  Two lights flicker above bench 4
+Matches 1
+
+--- Facility Manager Menu ---
+1. Register a user
+2. Remove a user
+3. Review and search maintenance requests
+4. Assign the next pending request
+5. View jobs, target dates and overdue requests
+0. Log out
+Choice > 1 All requests   2 History   3 Search   4 Pending FIFO   5 Users and workloads
+Choice > Pending FIFO (0), next first
+Pending queue is empty.
+
+--- Facility Manager Menu ---
+1. Register a user
+2. Remove a user
+3. Review and search maintenance requests
+4. Assign the next pending request
+5. View jobs, target dates and overdue requests
+0. Log out
+Choice > 
+Enter user ID (0 to exit) > Goodbye.

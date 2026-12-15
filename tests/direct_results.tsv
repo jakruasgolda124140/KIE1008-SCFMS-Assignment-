@@ -1,0 +1,13 @@
+ID	Observed	Result
+D01	Both empty operations threw and removal returned false	PASS
+D02	All unlink positions, refill and 10000 ordered dequeues passed	PASS
+D03	Visited 10000 history nodes in order and destroyed the list	PASS
+D04	Two leap dates accepted and eleven invalid dates rejected	PASS
+D05	Matched both published PBKDF2 reference prefixes	PASS
+D06	Unknown login, unsigned submission and manager bypasses rejected	PASS
+D07	Duplicate, stale login and non-manager operations rejected via API	PASS
+D08	Cancelled ID reserved, edits guarded and private search empty	PASS
+D09	Failed dispatches left J9 pending at the head	PASS
+D10	Due boundary correct, J9 then J1 assigned and linked deletions blocked	PASS
+D11	Cross-user edits, blank notes and repeat completion blocked, six events retained	PASS
+D12	One active, one completed, technician loads 0 and 1, no closed dispatch	PASS
