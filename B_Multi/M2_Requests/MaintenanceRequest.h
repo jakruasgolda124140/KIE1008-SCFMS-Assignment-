@@ -4,29 +4,34 @@
 #include <iosfwd>
 #include <string>
 
+using namespace std;
+
 class MaintenanceRequest {
     friend class MaintenanceSystem;
     friend class FileStore;
-    std::string requestId, ownerId, place, problem, description;
-    std::string techId, targetDate;
+    string requestId, ownerId, place, problem, description;
+    string techId, targetDate;
     Status state = Status::New;
     HistoryList history;
 
-    void record(const std::string& actor, Status next, const std::string& notes);
+    void record(const string& actor, Status next, const string& notes);
 public:
-    MaintenanceRequest(const std::string& id, const std::string& owner,
-                       const std::string& location, const std::string& category,
-                       const std::string& details);
-    static void validateDetails(const std::string& location, const std::string& category,
-                                const std::string& details);
-    const std::string& id() const { return requestId; }
-    const std::string& owner() const { return ownerId; }
-    const std::string& technician() const { return techId; }
-    const std::string& target() const { return targetDate; }
+    MaintenanceRequest(const string& id, const string& owner,
+                       const string& location, const string& category,
+                       const string& details);
+    static void validateDetails(const string& location, const string& category,
+                                const string& details);
+    const string& id() const { return requestId; }
+    const string& owner() const { return ownerId; }
+    const string& location() const { return place; }
+    const string& category() const { return problem; }
+    const string& details() const { return description; }
+    const string& technician() const { return techId; }
+    const string& target() const { return targetDate; }
     Status status() const { return state; }
     bool active() const;
-    bool overdue(const std::string& onDate) const;
+    bool overdue(const string& onDate) const;
     const HistoryList& entries() const { return history; }
-    void display(std::ostream& out, const std::string& onDate, bool withHistory) const;
+    void display(ostream& out, const string& onDate, bool withHistory) const;
 };
 #endif
