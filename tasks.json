@@ -1,0 +1,44 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build SCFMS",
+      "type": "process",
+      "command": "g++",
+      "args": [
+        "-std=c++17",
+        "-Wall",
+        "-Wextra",
+        "-Wpedantic",
+        "B_Multi/main.cpp",
+        "B_Multi/M1_Original/Person.cpp",
+        "B_Multi/M1_Original/UserManagement.cpp",
+        "B_Multi/M2_Requests/MaintenanceRequest.cpp",
+        "B_Multi/M2_Requests/RequesterMenu.cpp",
+        "B_Multi/M2_Requests/Requests.cpp",
+        "B_Multi/M3_Dispatch/Dispatch.cpp",
+        "B_Multi/M3_Dispatch/ManagerMenu.cpp",
+        "B_Multi/M3_Dispatch/PendingQueue.cpp",
+        "B_Multi/M4_Service/HistoryValidation.cpp",
+        "B_Multi/M4_Service/Service.cpp",
+        "B_Multi/M4_Service/ServiceHistory.cpp",
+        "B_Multi/M4_Service/TechnicianMenu.cpp",
+        "B_Multi/M5_Integration/Console.cpp",
+        "B_Multi/M5_Integration/LegacyImport.cpp",
+        "B_Multi/M5_Integration/Persistence.cpp",
+        "B_Multi/Shared/Accounts.cpp",
+        "B_Multi/Shared/Credentials.cpp",
+        "B_Multi/Shared/Validation.cpp",
+        "-o",
+        "scfms"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [
+        "$gcc"
+      ]
+    }
+  ]
+}
