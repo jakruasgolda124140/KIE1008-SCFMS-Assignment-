@@ -116,7 +116,7 @@ def suite(app,other,root):
     passed("C10","Set overdue target, assign twice, change target","T1 gets Z9, T2 gets B1 and next dispatch fails","Both links and dates correct, empty queue blocked")
 
     out=run(app,area,['T2',pw,6,1,6,2,'Z9',7,1,'Z9','No',7,2,'Z9','No',6,4,2,'North',0,
-                      'R1',pw,11,'B1','late',10,'Z9','Room','Other','No',0,0])
+                      'R1',pw,11,'B1','late',10,'Z9',0,0])
     check(out.count('access denied')==3 and detail not in out and data.read_bytes()==assigned,out)
     has(out,'[B1] In Progress','Matches 0','Only a pending request can be cancelled',
         'Only a pending request can be edited')
@@ -217,6 +217,30 @@ def suite(app,other,root):
     has(out,'Incomplete user record')
     check(not (malformed/'scfms.txt').exists(),out)
     passed("C21","Try incomplete legacy import","Reject without a partial database","No primary created")
+    # A truncated first field can otherwise look like clean EOF to loadUsers().
+    for row, message in [(b'"Technician', 'Incomplete user record'),
+                         (b'"Requester" "Lee" "R1" "lee@um.test" extra', 'Unexpected data')]:
+        source = malformed/'users.txt'
+        source.write_bytes(row)
+        out = run(app, malformed, [pw, 'IMPORT'], 1)
+        has(out, message)
+        check(source.read_bytes() == row and not (malformed/'scfms.txt').exists(), out)
+    passed("C22", "Truncated role and extra field", "Reject both before importing",
+           "User file retained and no database created")
+    edits = subdir("edits")
+    out = run(app, edits, [pw]+manager+register(2, 'R1')+register(2, 'R2')+
+              [0,'R1',pw]+submit("X1")+submit("X2")+ [10,'X1','','','New bulb needed',0,0])
+    has(out, "Campus location [Hall A]", "New bulb needed")
+    snapshot = (edits/'scfms.txt').read_bytes()
+    out = run(other, edits, ['R1',pw,10,'X1','','','',9,2,'X1',0]+manager+[3,4,0,0])
+    has(out, "No changes made.", "Hall A | Lights", "New bulb needed",
+        "Service history (2)", "1. X1\n2. X2")
+    check("Saved." not in out and snapshot == (edits/'scfms.txt').read_bytes(), out)
+    out = run(app, edits, ['R2',pw,10,'X1',0,0])
+    has(out, "access denied")
+    check("New bulb needed" not in out and "Hall A" not in out, out)
+    passed("C23", "Partial edit, no change and other requester", "Preserve fields, history and FIFO",
+           "Description changed once, queue unchanged, another requester saw no details")
     return results
 
 if __name__=='__main__':

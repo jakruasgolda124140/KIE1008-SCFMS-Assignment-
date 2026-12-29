@@ -1,0 +1,19 @@
+name: C++17 group build
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile both editions
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Wpedantic B_Multi/main.cpp B_Multi/*/*.cpp -o multi
+          g++ -std=c++17 A_Single/main.cpp -o single
+      - name: Run console tests
+        run: python3 tests/verify.py ./single ./multi
+      - name: Run C++ module tests
+        run: |
+          g++ -std=c++17 -Wall -Wextra -Wpedantic tests/domain_tests.cpp B_Multi/*/*.cpp -o domain
+          ./domain

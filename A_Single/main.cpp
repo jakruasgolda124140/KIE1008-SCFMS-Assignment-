@@ -288,14 +288,20 @@ void UserManagement::loadUsers(string filename) {
     }
 
     UserManagement loaded;
-    string role, name, id, email;
-
-    while (file >> quoted(role)) {
-        if (!(file >> quoted(name) >> quoted(id) >> quoted(email))) {
+    string line;
+    // Each saved user occupies one line. A broken field must not consume the next user.
+    while (getline(file, line)) {
+        istringstream row(line);
+        string role, name, id, email;
+        if (!(row >> quoted(role) >> quoted(name) >> quoted(id) >> quoted(email))) {
             throw runtime_error("Incomplete user record in the file.");
         }
+        char extra;
+        if (row >> extra) {
+            throw runtime_error("Unexpected data after the user record.");
+        }
 
-        // Reuse the registration checks, including the duplicate ID check.
+        // Use a temporary registry so one bad row leaves all existing users intact.
         loaded.registerUser(manager.getID(), role, name, id, email);
     }
 
@@ -343,27 +349,30 @@ public:
 class MaintenanceRequest {
     friend class MaintenanceSystem;
     friend class FileStore;
-    std::string requestId, ownerId, place, problem, description;
-    std::string techId, targetDate;
+    string requestId, ownerId, place, problem, description;
+    string techId, targetDate;
     Status state = Status::New;
     HistoryList history;
 
-    void record(const std::string& actor, Status next, const std::string& notes);
+    void record(const string& actor, Status next, const string& notes);
 public:
-    MaintenanceRequest(const std::string& id, const std::string& owner,
-                       const std::string& location, const std::string& category,
-                       const std::string& details);
-    static void validateDetails(const std::string& location, const std::string& category,
-                                const std::string& details);
-    const std::string& id() const { return requestId; }
-    const std::string& owner() const { return ownerId; }
-    const std::string& technician() const { return techId; }
-    const std::string& target() const { return targetDate; }
+    MaintenanceRequest(const string& id, const string& owner,
+                       const string& location, const string& category,
+                       const string& details);
+    static void validateDetails(const string& location, const string& category,
+                                const string& details);
+    const string& id() const { return requestId; }
+    const string& owner() const { return ownerId; }
+    const string& location() const { return place; }
+    const string& category() const { return problem; }
+    const string& details() const { return description; }
+    const string& technician() const { return techId; }
+    const string& target() const { return targetDate; }
     Status status() const { return state; }
     bool active() const;
-    bool overdue(const std::string& onDate) const;
+    bool overdue(const string& onDate) const;
     const HistoryList& entries() const { return history; }
-    void display(std::ostream& out, const std::string& onDate, bool withHistory) const;
+    void display(ostream& out, const string& onDate, bool withHistory) const;
 };
 
 // ===== Shared/Validation.h =====
@@ -543,17 +552,35 @@ public:
 int runConsole(std::istream& input, std::ostream& output);
 
 // ===== M2_Requests/RequesterMenu.cpp =====
-// Member 1's options 8 to 11. Updates keep the same request ID and queue position.
+// Requester options 8 to 11. Updates keep the same request ID and queue position.
 bool Console::requester(int option) {
     switch (option) {
-        case 8:
-        case 10: {
+        case 8: {
             string id = read("Request ID > ");
             string location = read("Campus location > ");
             string category = read("Problem category > ");
             string details = read("Description > ");
-            if (option == 8) system->submit(id, location, category, details);
-            else system->edit(id, location, category, details);
+            system->submit(id, location, category, details);
+            showTarget(id);
+            return true;
+        }
+        case 10: {
+            string id = read("Request ID > ");
+            // Check ownership before showing any saved values.
+            const MaintenanceRequest& job = system->view(id);
+            check::rule(job.status() == Status::Pending, "Only a pending request can be edited.");
+            out << "Press Enter to keep the current value.\n";
+            string location = read("Campus location [" + job.location() + "] > ");
+            string category = read("Problem category [" + job.category() + "] > ");
+            string details = read("Description [" + job.details() + "] > ");
+            if (location.empty()) location = job.location();
+            if (category.empty()) category = job.category();
+            if (details.empty()) details = job.details();
+            if (location == job.location() && category == job.category() && details == job.details()) {
+                out << "No changes made.\n";
+                return false;
+            }
+            system->edit(id, location, category, details);
             showTarget(id);
             return true;
         }

@@ -8,16 +8,20 @@ Read **SCFMS_Guide.pdf** for the folder map, beginner setup, menus, full example
 
 | Folder in B_Multi | Scope | Suggested review |
 |---|---|---|
-| M1_Original | Member 1's four original Person and UserManagement files, copied unchanged | Confirm the user's role is checked at the menu and in service methods. Review Shared/Accounts.cpp and legacy import. |
+| M1_Original | Person and UserManagement with row-by-row validation in loadUsers() | Confirm the user's role is checked at the menu and in service methods. Review Shared/Accounts.cpp and legacy import. |
 | M2_Requests | Request data, validation, requester menu, private search, submission, edit and cancellation | Verify cancellation removes exactly one ID and rejected edits leave the history unchanged. |
 | M3_Dispatch | Manual FIFO, assignments, due dates, manager menu and open workload | Prove the queue keeps its order across a restart after an invalid assignment. |
 | M4_Service | Manual history list, technician menu, work notes, completion, job lists and saved-history validation | Inspect actor checks, time ordering by insertion and terminal states. |
 | M5_Integration | Main console flow, persistence, optional import and recovery | Verify both builds, interrupt a form, test backup recovery and integrate reviewed changes. |
 | Shared | MaintenanceSystem and Console interfaces, session adapter, credentials and field checks | Agree on interface changes before editing. Rerun the tests after integration. |
 
-Only Member 1's submitted source and the group size were provided. The assignments for Members 2–5 are suggestions. The integrated main replaces the old demonstration main in this copy only. The original .cbp listed only main.cpp. Use the new .cbp, which lists all implementation files. Do not add the old main.cpp, either test driver or Format A to the multi-file project.
+Use B_Multi/SCFMS_B_Multi.cbp for the group build. It includes the user classes and the integrated main.cpp. Keep standalone demonstration entry points, the test driver and Format A outside this build.
 
 The original role choices are retained. Manager options 1–5, technician 6–7, requester 8–11 and logout 0 route through Person::displayMenu and Person::canChoose. After a successful change, wait for “Saved.” before closing. The full path appears at launch. Start one process per data directory. Only fictional accounts and repair records should be used.
+
+## Requester changes from Member 2
+
+Requester option 10 adapts the partial edit from Choo Guan Shiun’s handoff. Press Enter to keep a location, category or description. Leaving every value unchanged skips the history entry and save. The group version still uses the manager’s target date, moves the job to In Progress on assignment and records a cancellation reason. Its FIFO queue and history are stored with the request data in scfms.txt.
 
 ## Build without an IDE
 

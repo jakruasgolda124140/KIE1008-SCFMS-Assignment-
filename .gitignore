@@ -1,0 +1,35 @@
+# Local builds
+bin/
+obj/
+build/
+*.exe
+*.o
+*.obj
+*.layout
+*.depend
+/scfms
+/multi
+/single
+/domain
+/demo/
+# Local application data
+scfms.txt
+scfms.bak
+scfms.tmp
+scfms.damaged*
+users.txt
+requests.txt
+.env
+# Editor settings
+.vscode/*
+!.vscode/tasks.json
+.DS_Store
+Thumbs.db
+__pycache__/
+
+# Additional local test builds
+/balance
+/san_single
+/san_multi
+/san_domain
+/request_tests

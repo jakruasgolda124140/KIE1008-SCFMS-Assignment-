@@ -1,6 +1,7 @@
 #include "UserManagement.h"
 #include <fstream>
 #include <iomanip>
+#include <sstream>
 #include <stdexcept>
 using namespace std;
 
@@ -121,14 +122,20 @@ void UserManagement::loadUsers(string filename) {
     }
 
     UserManagement loaded;
-    string role, name, id, email;
-
-    while (file >> quoted(role)) {
-        if (!(file >> quoted(name) >> quoted(id) >> quoted(email))) {
+    string line;
+    // Each saved user occupies one line. A broken field must not consume the next user.
+    while (getline(file, line)) {
+        istringstream row(line);
+        string role, name, id, email;
+        if (!(row >> quoted(role) >> quoted(name) >> quoted(id) >> quoted(email))) {
             throw runtime_error("Incomplete user record in the file.");
         }
+        char extra;
+        if (row >> extra) {
+            throw runtime_error("Unexpected data after the user record.");
+        }
 
-        // Reuse the registration checks, including the duplicate ID check.
+        // Use a temporary registry so one bad row leaves all existing users intact.
         loaded.registerUser(manager.getID(), role, name, id, email);
     }
 
