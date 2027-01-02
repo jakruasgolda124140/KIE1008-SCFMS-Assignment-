@@ -2,18 +2,18 @@
 
 **Start with B_Multi/SCFMS_B_Multi.cbp.** Extract the entire folder before opening the project. Select GNU GCC and press F9. Choose a fictional first-run passphrase, then sign in as M001. No default password is shipped. Keep the original ZIP as a separate backup.
 
-Read **SCFMS_Guide.pdf** for the folder map, beginner setup, menus, full example, design, marking review and testing table. **Checklist.md** maps the brief to the implementation. **example/workflow.in** contains every line of the demonstration. Use it only in an empty test directory.
+Use the table below for the current folder names. **SCFMS_Guide.pdf** covers the original setup, menus, full example, design, marking review and testing table. **Checklist.md** maps the brief to the implementation. **example/workflow.in** contains every line of the demonstration. Use it only in an empty test directory.
 
 ## Module review by member
 
-See the [group allocation](../README.md) for current assignments. The table follows member order and keeps the original folder names.
+See the [group allocation](../README.md) for current assignments. The folder numbers match the member numbers.
 
 | Member | Folder in B_Multi | Scope | Suggested review |
 |---|---|---|---|
 | M1 | M1_Original | Person and UserManagement with row-by-row validation in loadUsers() | Confirm the user's role is checked at the menu and in service methods. Review Shared/Accounts.cpp and legacy import. |
 | M2 | M2_Requests | Request data, validation, requester menu, private search, submission, edit and cancellation | Verify cancellation removes exactly one ID and rejected edits leave the history unchanged. |
-| M3 | M4_Service | Manual history list, technician menu, work notes, completion, job lists and saved-history validation | Inspect actor checks, time ordering by insertion and terminal states. |
-| M4 | M3_Dispatch | Manual FIFO, assignments, due dates, manager menu and open workload | Prove the queue keeps its order across a restart after an invalid assignment. |
+| M3 | M3_Service | Linked list (`HistoryList.h` and `HistoryList.cpp`), technician menu, work notes, completion, job lists and saved-history validation | Inspect actor checks, time ordering by insertion and terminal states. |
+| M4 | M4_Dispatch | FIFO queue (`PendingQueue.h` and `PendingQueue.cpp`), assignments, due dates, manager menu and open workload | Prove the queue keeps its order across a restart after an invalid assignment. |
 | M5 | M5_Integration | Main console flow, persistence, optional import and recovery | Verify both builds, interrupt a form, test backup recovery and integrate reviewed changes. |
 | All | Shared | MaintenanceSystem and Console interfaces, session adapter, credentials and field checks | Agree on interface changes before editing. Rerun the tests after integration. |
 
