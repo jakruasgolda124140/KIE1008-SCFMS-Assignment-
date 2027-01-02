@@ -19,7 +19,8 @@ public:
     void registerUser(string managerID, string role,
                       string name, string id, string email);
 
-    void removeUser(string managerID, string targetID);
+    // Pass the first linked request ID, or an empty string if none exists.
+    void removeUser(string managerID, string targetID, string linkedRequestID);
 
     void saveUsers(string filename) const;
     void loadUsers(string filename);

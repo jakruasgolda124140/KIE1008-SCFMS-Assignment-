@@ -82,10 +82,14 @@ void MaintenanceSystem::removeUser(const string& id) {
     const Person* user = findUser(key);
     check::rule(user != nullptr, "User not found.");
     check::rule(roleOf(*user) != Role::Manager, "Cannot remove the manager.");
-    // Preserve all historical references, even after completion or cancellation.
-    for (const auto& job : requests)
-        check::rule(job->owner() != key && job->technician() != key,
-                    "User linked to request " + job->id() + ". Removal refused.");
-    users.removeUser(manager.getID(), key);
+    // Check live request records before removing the account.
+    string linkedRequestID;
+    for (const auto& job : requests) {
+        if (job->owner() == key || job->technician() == key) {
+            linkedRequestID = job->id();
+            break;
+        }
+    }
+    users.removeUser(manager.getID(), key, linkedRequestID);
     verifiers.erase(key);
 }

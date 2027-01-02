@@ -30,6 +30,24 @@ const Person* UserManagement::findUser(string id) const {
     return nullptr;
 }
 
+// Basic campus email format check, shared by registration and file loading.
+static bool validEmail(const string& email) {
+    size_t at = email.find('@');
+    size_t dot = email.rfind('.');
+
+    if (at == string::npos || at == 0 || at != email.rfind('@')) {
+        return false;
+    }
+
+    if (dot == string::npos || dot <= at + 1 || dot + 1 == email.size()) {
+        return false;
+    }
+
+    return email.find_first_of(" \t\r\n") == string::npos &&
+           email.find("..") == string::npos && email.front() != '.' &&
+           email[at - 1] != '.' && email[at + 1] != '.';
+}
+
 void UserManagement::registerUser(string managerID, string role,
                                   string name, string id, string email) {
     if (managerID != manager.getID()) {
@@ -45,6 +63,10 @@ void UserManagement::registerUser(string managerID, string role,
         throw runtime_error("Enter an ID without spaces. ID 0 is reserved.");
     }
 
+    if (!validEmail(email)) {
+        throw runtime_error("Invalid email format. Example: ali@campus.edu");
+    }
+
     if (findUser(id) != nullptr) {
         throw runtime_error("This user ID already exists.");
     }
@@ -58,13 +80,20 @@ void UserManagement::registerUser(string managerID, string role,
     }
 }
 
-void UserManagement::removeUser(string managerID, string targetID) {
+void UserManagement::removeUser(string managerID, string targetID,
+                                string linkedRequestID) {
     if (managerID != manager.getID()) {
         throw runtime_error("Only the facility manager can remove users.");
     }
 
     if (targetID == manager.getID()) {
         throw runtime_error("The facility manager cannot be removed.");
+    }
+
+    // Keep both active assignments and historical request references valid.
+    if (!linkedRequestID.empty()) {
+        throw invalid_argument("User linked to request " + linkedRequestID +
+                               ". Removal refused.");
     }
 
     for (size_t i = 0; i < technicians.size(); i++) {
