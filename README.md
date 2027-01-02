@@ -2,15 +2,17 @@
 
 Smart Campus Facility Maintenance System • Universiti Malaya • Programming II • C++17
 
-**Develop in B_Multi.** Start from the supplied reference code. Each member should review, implement, explain and test their changes. The ownership table is a plan. Record actual contributions in pull requests and the report.
+**Develop in B_Multi.** Start from the supplied reference code. Each member should review, implement, explain and test their changes. Record actual contributions in pull requests and the report.
 
-| Owner | Folder inside B_Multi | Responsibility | Suggested branch |
-|---|---|---|---|
-| Tang | M1_Original | Users, roles and virtual menus | feature/user-management |
-| Guan Shiun | M2_Requests | Requests and search | feature/requests |
-| Chin Hong | M3_Dispatch | FIFO queue and assignment | feature/queue |
-| Solomon | M4_Service | Service history and technician actions | feature/history |
-| Jonathan | M5_Integration | Console, persistence and integration | feature/integration |
+| Member | Owner | Folder inside B_Multi | Responsibility | Report | Suggested branch |
+|---|---|---|---|---|---|
+| M1 | Tang Ka Yiek | M1_Original | Users, OOP and role menus | §§2–3 · T01 | feature/user-management |
+| M2 | Choo Guan Shiun | M2_Requests | Maintenance requests and search | §§1, 4 · T02 | feature/requests |
+| M3 | Lim Chin Hong | M4_Service | Linked list, service history and technician actions | §5 · T03 | feature/history |
+| M4 | Solomon Tan Chung Ren | M3_Dispatch | FIFO queue, technician assignment and target dates | §6 · T04 | feature/queue |
+| M5 | Siow Jing Yu | M5_Integration | Console, file I/O, error handling and integration | §§7, 11 · T05 | feature/integration |
+
+**Folder names follow the original layout.** Chin Hong (M3) works in `M4_Service` and Solomon (M4) works in `M3_Dispatch`. The existing paths keep project files and includes compatible.
 
 Coordinate changes to Shared and B_Multi/main.cpp with Jonathan. Keep one application entry point per build.
 
