@@ -12,20 +12,3 @@ string statusName(Status status) {
     }
     throw invalid_argument("Unknown status.");
 }
-
-void HistoryList::append(const ServiceHistory& entry) {
-    Node* node = new Node{entry, nullptr};
-    if (tail) tail->next = node;
-    else head = node;
-    tail = node;
-    ++count;
-}
-
-HistoryList::~HistoryList() {
-    // Iteration avoids a deep recursive destructor for long histories.
-    while (head) {
-        Node* old = head;
-        head = head->next;
-        delete old;
-    }
-}

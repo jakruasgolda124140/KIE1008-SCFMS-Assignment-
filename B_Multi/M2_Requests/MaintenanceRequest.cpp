@@ -20,7 +20,6 @@ void MaintenanceRequest::validateDetails(const string& location, const string& c
 
 // State and its evidence change together. The service checks actor permissions.
 void MaintenanceRequest::record(const string& actor, Status next, const string& notes) {
-    check::text(notes, "Notes", 500);
     history.append({check::today(), actor, state, next, notes});
     state = next;
 }
@@ -40,12 +39,5 @@ void MaintenanceRequest::display(ostream& out, const string& onDate, bool withHi
         << "\n  Requester " << ownerId << " | Technician " << (techId.empty() ? "-" : techId)
         << " | Target " << (targetDate.empty() ? "unset" : targetDate)
         << "\n  " << description << '\n';
-    if (withHistory) {
-        out << "  Service history (" << history.size() << ")\n";
-        history.forEach([&out](const ServiceHistory& item) {
-            out << "  " << item.date << " | " << item.actor << " | "
-                << statusName(item.before) << " -> " << statusName(item.after)
-                << " | " << item.notes << '\n';
-        });
-    }
+    if (withHistory) history.display(out);
 }
