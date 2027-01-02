@@ -8,11 +8,11 @@ Source for the requirements below is the uploaded KIE1008 Programming II group a
 |---|---|---|
 | p. 1 · Person has name, ID, email and a virtual method | Person.h and Person.cpp | Sign in as each derived type. The same call to displayMenu through Person shows three different menus. |
 | p. 1 · Facility Manager, Technician and Requester | Person, Console and MaintenanceSystem | Only a manager can administer accounts and dispatch. Only the responsible requester or assigned technician can change their own records. |
-| p. 1 · One linked service history per request | ServiceHistory.h, ServiceHistory.cpp and MaintenanceRequest | Read dated entries including previous status, new status, actor and repair notes in insertion order. |
-| pp. 1–2 · Explicit pointer-based FIFO and linked list | ServiceHistory and PendingQueue | Inspect new, next, head, tail and delete. Cancel a middle request and dispatch the two survivors in original order. |
+| p. 1 · One linked service history per request | [HistoryList.h](B_Multi/M3_Service/HistoryList.h), [HistoryList.cpp](B_Multi/M3_Service/HistoryList.cpp), ServiceHistory and MaintenanceRequest | Read dated entries including previous status, new status, actor and repair notes in insertion order. |
+| pp. 1–2 · Explicit pointer-based FIFO and linked list | [HistoryList](B_Multi/M3_Service/HistoryList.cpp) and [PendingQueue](B_Multi/M4_Dispatch/PendingQueue.cpp) | Inspect new, next, head, tail and delete. Cancel a middle request and dispatch the two survivors in original order. |
 | p. 1 · Role menus for submission, viewing, updating and cancellation | Console and MaintenanceSystem | Edit a pending description, then cancel with a reason. Verify retained history. |
 | p. 1 · Register and remove both types of user | Manager menu | Try both unused and referenced accounts. |
-| p. 1 · Assign the next pending request to a technician | assignNext and PendingQueue | Dispatch without typing a request ID. No later request may jump ahead. |
+| p. 1 · Assign the next pending request to a technician | [assignNext](B_Multi/M4_Dispatch/Dispatch.cpp) and PendingQueue | Dispatch without typing a request ID. No later request may jump ahead. |
 | p. 1 · Pending, In Progress, Completed and service notes | MaintenanceRequest and technician menu | Assign, enter a progress note, finish with a repair note and inspect history. |
 | p. 1 · Search by request ID, location or problem category | search | Use an exact ID, then mixed-case partial text. Check access scope. |
 | p. 1 · Active/completed lists, target dates and overdue jobs | list, setTarget and overdue | Include both pending and assigned work in active. Exclude closed work and today's deadline from overdue. |

@@ -8,11 +8,11 @@ Smart Campus Facility Maintenance System • Universiti Malaya • Programming I
 |---|---|---|---|---|---|
 | M1 | Tang Ka Yiek | M1_Original | Users, OOP and role menus | §§2–3 · T01 | feature/user-management |
 | M2 | Choo Guan Shiun | M2_Requests | Maintenance requests and search | §§1, 4 · T02 | feature/requests |
-| M3 | Lim Chin Hong | M4_Service | Linked list, service history and technician actions | §5 · T03 | feature/history |
-| M4 | Solomon Tan Chung Ren | M3_Dispatch | FIFO queue, technician assignment and target dates | §6 · T04 | feature/queue |
+| M3 | Lim Chin Hong | M3_Service | Linked list, service history and technician actions | §5 · T03 | feature/history |
+| M4 | Solomon Tan Chung Ren | M4_Dispatch | FIFO queue, technician assignment and target dates | §6 · T04 | feature/queue |
 | M5 | Siow Jing Yu | M5_Integration | Console, file I/O, error handling and integration | §§7, 11 · T05 | feature/integration |
 
-**Folder names follow the original layout.** Chin Hong (M3) works in `M4_Service` and Solomon (M4) works in `M3_Dispatch`. The existing paths keep project files and includes compatible.
+M3 implements the linked list in [HistoryList.h](B_Multi/M3_Service/HistoryList.h) and [HistoryList.cpp](B_Multi/M3_Service/HistoryList.cpp). M4 implements the FIFO queue in [PendingQueue.h](B_Multi/M4_Dispatch/PendingQueue.h) and [PendingQueue.cpp](B_Multi/M4_Dispatch/PendingQueue.cpp).
 
 Coordinate changes to Shared and B_Multi/main.cpp with Jonathan. Keep one application entry point per build.
 

@@ -343,7 +343,7 @@ void UserManagement::loadUsers(string filename) {
     requesters.swap(loaded.requesters);
 }
 
-// ===== M4_Service/ServiceHistory.h =====
+// ===== M3_Service/ServiceHistory.h =====
 enum class Status { New, Pending, InProgress, Completed, Cancelled };
 std::string statusName(Status status);
 
@@ -354,7 +354,7 @@ struct ServiceHistory {
     std::string notes;
 };
 
-// ===== M4_Service/HistoryList.h =====
+// ===== M3_Service/HistoryList.h =====
 // Member 3 (Lim Chin Hong). Each request owns one singly linked list.
 // ServiceHistory keeps the actor and both states separate from the repair note.
 class HistoryList {
@@ -475,7 +475,7 @@ void MaintenanceRequest::display(ostream& out, const string& onDate, bool withHi
     if (withHistory) history.display(out);
 }
 
-// ===== M3_Dispatch/PendingQueue.h =====
+// ===== M4_Dispatch/PendingQueue.h =====
 // Separate FIFO of request IDs. It never owns the requests themselves.
 class PendingQueue {
     struct Node {
@@ -727,158 +727,7 @@ void MaintenanceSystem::search(Field field, const string& query, ostream& out) c
     out << "Matches " << matches << '\n';
 }
 
-// ===== M3_Dispatch/Dispatch.cpp =====
-void MaintenanceSystem::showUsers(ostream& out) const {
-    requireRole(Role::Manager);
-    for (const auto& item : verifiers) {
-        const Person* user = findUser(item.first);
-        if (!user) throw logic_error("Missing account.");
-        out << user->getID() << " | " << user->getRole() << " | " << user->getName()
-            << " | " << user->getEmail();
-        if (roleOf(*user) == Role::Technician) {
-            size_t assigned = 0;
-            for (const auto& job : requests)
-                if (job->technician() == user->getID() && job->active()) ++assigned;
-            out << " | Open jobs " << assigned;
-        }
-        out << '\n';
-    }
-}
-
-void MaintenanceSystem::showQueue(ostream& out) const {
-    requireRole(Role::Manager);
-    out << "Pending FIFO (" << pending.size() << "), next first\n";
-    size_t position = 0;
-    pending.forEach([&](const string& id) { out << ++position << ". " << id << '\n'; });
-    if (pending.empty()) out << "Pending queue is empty.\n";
-}
-
-string MaintenanceSystem::nextId() const {
-    requireRole(Role::Manager);
-    return pending.front();
-}
-
-string MaintenanceSystem::assignNext(const string& technician, const string& target) {
-    const auto& manager = requireRole(Role::Manager);
-    string key = pending.front();
-    auto& job = accessible(key);
-    check::rule(job.state == Status::Pending && job.techId.empty(),
-                "Only an unassigned pending request can be assigned.");
-    const Person* tech = findUser(check::id(technician));
-    check::rule(tech && roleOf(*tech) == Role::Technician, "Invalid technician ID.");
-    string due = target == "=" ? job.targetDate : target;
-    check::date(due);
-    // Validate everything before consuming the head. A failed attempt keeps its place.
-    job.record(manager.getID(), Status::InProgress, "Assigned to " + tech->getID() + " | Target " + due);
-    job.techId = tech->getID();
-    job.targetDate = due;
-    pending.dequeue();
-    return key;
-}
-
-void MaintenanceSystem::setTarget(const string& id, const string& target) {
-    const auto& manager = requireRole(Role::Manager);
-    auto& job = accessible(id);
-    check::rule(job.active(), "Cannot change the target of a closed request.");
-    check::date(target);
-    job.record(manager.getID(), job.state, "Target " + target);
-    job.targetDate = target;
-}
-
-// ===== M3_Dispatch/ManagerMenu.cpp =====
-// Member 1's options 1 to 5. Return true only for changes that need saving.
-bool Console::manager(int option) {
-    switch (option) {
-        case 1:
-            out << "1 Technician   2 Requester\n";
-            account(choice(1, 2) == 1 ? Role::Technician : Role::Requester);
-            return true;
-        case 2: system->removeUser(read("User ID to remove > ")); return true;
-        case 3:
-            out << "1 All requests   2 History   3 Search   4 Pending FIFO   5 Users and workloads\n";
-            switch (choice(1, 5)) {
-                case 1: system->list(Filter::All, out); break;
-                case 2: history(); break;
-                case 3: search(); break;
-                case 4: system->showQueue(out); break;
-                case 5: system->showUsers(out); break;
-            }
-            break;
-        case 4: {
-            string id = system->nextId();
-            out << "Next in FIFO\n";
-            showTarget(id);
-            system->showUsers(out);
-            string tech = read("Technician ID > ");
-            string due = read("Target YYYY-MM-DD (= keeps an existing date) > ");
-            system->assignNext(tech, due);
-            showTarget(id);
-            return true;
-        }
-        case 5:
-            out << "1 Active   2 Completed   3 Overdue   4 Set target date\n";
-            switch (choice(1, 4)) {
-                case 1: system->list(Filter::Active, out); break;
-                case 2: system->list(Filter::Completed, out); break;
-                case 3: system->list(Filter::Overdue, out); break;
-                case 4: {
-                    string id = read("Request ID > ");
-                    string due = read("Target YYYY-MM-DD > ");
-                    system->setTarget(id, due);
-                    showTarget(id);
-                    return true;
-                }
-            }
-            break;
-    }
-    return false;
-}
-
-// ===== M3_Dispatch/PendingQueue.cpp =====
-void PendingQueue::enqueue(const string& id) {
-    Node* node = new Node{id, nullptr};
-    if (tail) tail->next = node;
-    else head = node;
-    tail = node;
-    ++count;
-}
-
-string PendingQueue::front() const {
-    if (empty()) throw invalid_argument("Pending queue is empty.");
-    return head->id; // A copy stays valid after dequeue.
-}
-
-void PendingQueue::dequeue() {
-    if (empty()) throw invalid_argument("Pending queue is empty.");
-    Node* old = head;
-    head = head->next;
-    if (!head) tail = nullptr;
-    delete old;
-    --count;
-}
-
-// Pending cancellation can remove a middle node without reordering the rest.
-bool PendingQueue::remove(const string& id) {
-    Node* previous = nullptr;
-    Node* current = head;
-    while (current && current->id != id) {
-        previous = current;
-        current = current->next;
-    }
-    if (!current) return false;
-    if (previous) previous->next = current->next;
-    else head = current->next;
-    if (current == tail) tail = previous;
-    delete current;
-    --count;
-    return true;
-}
-
-PendingQueue::~PendingQueue() {
-    while (head) dequeue();
-}
-
-// ===== M4_Service/HistoryList.cpp =====
+// ===== M3_Service/HistoryList.cpp =====
 // Adapted from Lim Chin Hong's addRecord. The session checks who may act.
 // Editing details, setting a target or adding a note can repeat an open state.
 static bool validHistoryStep(Status before, Status after) {
@@ -966,7 +815,7 @@ HistoryList& HistoryList::operator=(HistoryList other) noexcept {
     return *this;
 }
 
-// ===== M4_Service/HistoryValidation.cpp =====
+// ===== M3_Service/HistoryValidation.cpp =====
 // Replay the permitted transitions. Verify both the actors and the final fields.
 void FileStore::checkHistory(const MaintenanceSystem& system, const MaintenanceRequest& job) {
     auto owner = system.findUser(job.owner());
@@ -1019,7 +868,7 @@ void FileStore::checkHistory(const MaintenanceSystem& system, const MaintenanceR
                 "History disagrees with request status or target.");
 }
 
-// ===== M4_Service/Service.cpp =====
+// ===== M3_Service/Service.cpp =====
 void MaintenanceSystem::addProgress(const string& id, const string& notes) {
     const auto& user = requireRole(Role::Technician);
     auto& job = accessible(id);
@@ -1049,7 +898,7 @@ void MaintenanceSystem::list(Filter filter, ostream& out) const {
     out << "Matches " << matches << '\n';
 }
 
-// ===== M4_Service/ServiceHistory.cpp =====
+// ===== M3_Service/ServiceHistory.cpp =====
 string statusName(Status status) {
     switch (status) {
         case Status::New:        return "New";
@@ -1061,7 +910,7 @@ string statusName(Status status) {
     throw invalid_argument("Unknown status.");
 }
 
-// ===== M4_Service/TechnicianMenu.cpp =====
+// ===== M3_Service/TechnicianMenu.cpp =====
 // Member 1's options 6 and 7.
 bool Console::technician(int option) {
     if (option == 6) {
@@ -1082,6 +931,157 @@ bool Console::technician(int option) {
     else system->complete(id, notes);
     showTarget(id);
     return true;
+}
+
+// ===== M4_Dispatch/Dispatch.cpp =====
+void MaintenanceSystem::showUsers(ostream& out) const {
+    requireRole(Role::Manager);
+    for (const auto& item : verifiers) {
+        const Person* user = findUser(item.first);
+        if (!user) throw logic_error("Missing account.");
+        out << user->getID() << " | " << user->getRole() << " | " << user->getName()
+            << " | " << user->getEmail();
+        if (roleOf(*user) == Role::Technician) {
+            size_t assigned = 0;
+            for (const auto& job : requests)
+                if (job->technician() == user->getID() && job->active()) ++assigned;
+            out << " | Open jobs " << assigned;
+        }
+        out << '\n';
+    }
+}
+
+void MaintenanceSystem::showQueue(ostream& out) const {
+    requireRole(Role::Manager);
+    out << "Pending FIFO (" << pending.size() << "), next first\n";
+    size_t position = 0;
+    pending.forEach([&](const string& id) { out << ++position << ". " << id << '\n'; });
+    if (pending.empty()) out << "Pending queue is empty.\n";
+}
+
+string MaintenanceSystem::nextId() const {
+    requireRole(Role::Manager);
+    return pending.front();
+}
+
+string MaintenanceSystem::assignNext(const string& technician, const string& target) {
+    const auto& manager = requireRole(Role::Manager);
+    string key = pending.front();
+    auto& job = accessible(key);
+    check::rule(job.state == Status::Pending && job.techId.empty(),
+                "Only an unassigned pending request can be assigned.");
+    const Person* tech = findUser(check::id(technician));
+    check::rule(tech && roleOf(*tech) == Role::Technician, "Invalid technician ID.");
+    string due = target == "=" ? job.targetDate : target;
+    check::date(due);
+    // Validate everything before consuming the head. A failed attempt keeps its place.
+    job.record(manager.getID(), Status::InProgress, "Assigned to " + tech->getID() + " | Target " + due);
+    job.techId = tech->getID();
+    job.targetDate = due;
+    pending.dequeue();
+    return key;
+}
+
+void MaintenanceSystem::setTarget(const string& id, const string& target) {
+    const auto& manager = requireRole(Role::Manager);
+    auto& job = accessible(id);
+    check::rule(job.active(), "Cannot change the target of a closed request.");
+    check::date(target);
+    job.record(manager.getID(), job.state, "Target " + target);
+    job.targetDate = target;
+}
+
+// ===== M4_Dispatch/ManagerMenu.cpp =====
+// Member 1's options 1 to 5. Return true only for changes that need saving.
+bool Console::manager(int option) {
+    switch (option) {
+        case 1:
+            out << "1 Technician   2 Requester\n";
+            account(choice(1, 2) == 1 ? Role::Technician : Role::Requester);
+            return true;
+        case 2: system->removeUser(read("User ID to remove > ")); return true;
+        case 3:
+            out << "1 All requests   2 History   3 Search   4 Pending FIFO   5 Users and workloads\n";
+            switch (choice(1, 5)) {
+                case 1: system->list(Filter::All, out); break;
+                case 2: history(); break;
+                case 3: search(); break;
+                case 4: system->showQueue(out); break;
+                case 5: system->showUsers(out); break;
+            }
+            break;
+        case 4: {
+            string id = system->nextId();
+            out << "Next in FIFO\n";
+            showTarget(id);
+            system->showUsers(out);
+            string tech = read("Technician ID > ");
+            string due = read("Target YYYY-MM-DD (= keeps an existing date) > ");
+            system->assignNext(tech, due);
+            showTarget(id);
+            return true;
+        }
+        case 5:
+            out << "1 Active   2 Completed   3 Overdue   4 Set target date\n";
+            switch (choice(1, 4)) {
+                case 1: system->list(Filter::Active, out); break;
+                case 2: system->list(Filter::Completed, out); break;
+                case 3: system->list(Filter::Overdue, out); break;
+                case 4: {
+                    string id = read("Request ID > ");
+                    string due = read("Target YYYY-MM-DD > ");
+                    system->setTarget(id, due);
+                    showTarget(id);
+                    return true;
+                }
+            }
+            break;
+    }
+    return false;
+}
+
+// ===== M4_Dispatch/PendingQueue.cpp =====
+void PendingQueue::enqueue(const string& id) {
+    Node* node = new Node{id, nullptr};
+    if (tail) tail->next = node;
+    else head = node;
+    tail = node;
+    ++count;
+}
+
+string PendingQueue::front() const {
+    if (empty()) throw invalid_argument("Pending queue is empty.");
+    return head->id; // A copy stays valid after dequeue.
+}
+
+void PendingQueue::dequeue() {
+    if (empty()) throw invalid_argument("Pending queue is empty.");
+    Node* old = head;
+    head = head->next;
+    if (!head) tail = nullptr;
+    delete old;
+    --count;
+}
+
+// Pending cancellation can remove a middle node without reordering the rest.
+bool PendingQueue::remove(const string& id) {
+    Node* previous = nullptr;
+    Node* current = head;
+    while (current && current->id != id) {
+        previous = current;
+        current = current->next;
+    }
+    if (!current) return false;
+    if (previous) previous->next = current->next;
+    else head = current->next;
+    if (current == tail) tail = previous;
+    delete current;
+    --count;
+    return true;
+}
+
+PendingQueue::~PendingQueue() {
+    while (head) dequeue();
 }
 
 // ===== M5_Integration/Console.cpp =====

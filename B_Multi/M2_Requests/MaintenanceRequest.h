@@ -1,6 +1,6 @@
 #ifndef SCFMS_MAINTENANCE_REQUEST_H
 #define SCFMS_MAINTENANCE_REQUEST_H
-#include "../M4_Service/HistoryList.h"
+#include "../M3_Service/HistoryList.h"
 #include <iosfwd>
 #include <string>
 
