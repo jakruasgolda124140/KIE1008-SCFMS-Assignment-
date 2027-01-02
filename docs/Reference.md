@@ -4,16 +4,18 @@
 
 Read **SCFMS_Guide.pdf** for the folder map, beginner setup, menus, full example, design, marking review and testing table. **Checklist.md** maps the brief to the implementation. **example/workflow.in** contains every line of the demonstration. Use it only in an empty test directory.
 
-## What belongs to each person
+## Module review by member
 
-| Folder in B_Multi | Scope | Suggested review |
-|---|---|---|
-| M1_Original | Person and UserManagement with row-by-row validation in loadUsers() | Confirm the user's role is checked at the menu and in service methods. Review Shared/Accounts.cpp and legacy import. |
-| M2_Requests | Request data, validation, requester menu, private search, submission, edit and cancellation | Verify cancellation removes exactly one ID and rejected edits leave the history unchanged. |
-| M3_Dispatch | Manual FIFO, assignments, due dates, manager menu and open workload | Prove the queue keeps its order across a restart after an invalid assignment. |
-| M4_Service | Manual history list, technician menu, work notes, completion, job lists and saved-history validation | Inspect actor checks, time ordering by insertion and terminal states. |
-| M5_Integration | Main console flow, persistence, optional import and recovery | Verify both builds, interrupt a form, test backup recovery and integrate reviewed changes. |
-| Shared | MaintenanceSystem and Console interfaces, session adapter, credentials and field checks | Agree on interface changes before editing. Rerun the tests after integration. |
+See the [group allocation](../README.md) for current assignments. The table follows member order and keeps the original folder names.
+
+| Member | Folder in B_Multi | Scope | Suggested review |
+|---|---|---|---|
+| M1 | M1_Original | Person and UserManagement with row-by-row validation in loadUsers() | Confirm the user's role is checked at the menu and in service methods. Review Shared/Accounts.cpp and legacy import. |
+| M2 | M2_Requests | Request data, validation, requester menu, private search, submission, edit and cancellation | Verify cancellation removes exactly one ID and rejected edits leave the history unchanged. |
+| M3 | M4_Service | Manual history list, technician menu, work notes, completion, job lists and saved-history validation | Inspect actor checks, time ordering by insertion and terminal states. |
+| M4 | M3_Dispatch | Manual FIFO, assignments, due dates, manager menu and open workload | Prove the queue keeps its order across a restart after an invalid assignment. |
+| M5 | M5_Integration | Main console flow, persistence, optional import and recovery | Verify both builds, interrupt a form, test backup recovery and integrate reviewed changes. |
+| All | Shared | MaintenanceSystem and Console interfaces, session adapter, credentials and field checks | Agree on interface changes before editing. Rerun the tests after integration. |
 
 Use B_Multi/SCFMS_B_Multi.cbp for the group build. It includes the user classes and the integrated main.cpp. Keep standalone demonstration entry points, the test driver and Format A outside this build.
 
