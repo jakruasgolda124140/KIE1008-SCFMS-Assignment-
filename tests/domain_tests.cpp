@@ -5,6 +5,7 @@
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
+#include <utility>
 using namespace std;
 
 namespace {
@@ -21,6 +22,58 @@ template<class Action> void rejected(Action action) {
 }
 void ok(const string& id, const string& fact) {
     cout << id << "\t" << fact << '\n';
+}
+
+void historyTests() {
+    const ServiceHistory first{"2028-02-29", "R1", Status::New, Status::Pending, "Submitted"};
+    HistoryList list;
+    verify(list.empty() && list.lastStatus() == Status::New, "Bad initial history");
+    list.append(first);
+    auto edit = [&](const string& date, const string& note) {
+        list.append({date, "R1", Status::Pending, Status::Pending, note});
+    };
+    edit(first.date, "Updated request details");
+    rejected([&]{ edit("2028-02-28", "Earlier date"); });
+    rejected([&]{ edit("2028-02-30", "Invalid date"); });
+    rejected([&]{ edit(first.date, " "); });
+    rejected([&]{ edit(first.date, "Two\nlines"); });
+    rejected([&]{ list.append(first); });
+    rejected([&]{ list.append({first.date, "T1", Status::Pending, Status::Completed, "Skipped assignment"}); });
+    verify(list.size() == 2 && list.lastStatus() == Status::Pending, "Rejected entry changed history");
+    ok("D13", "Same-day edits accepted, bad dates, notes and status changes rejected");
+
+    HistoryList copy(list), assigned;
+    assigned.append(first);
+    assigned = list;
+    list.clear();
+    copy.append({"2028-03-01", "M001", Status::Pending, Status::InProgress, "Assigned to T1"});
+    HistoryList moved(std::move(copy));
+    list = std::move(assigned);
+    verify(copy.empty() && assigned.empty() && list.size() == 2 && moved.size() == 3,
+           "History ownership transfer failed");
+    list.append({"2028-03-01", "R1", Status::Pending, Status::Cancelled, "Withdrawn"});
+    moved.append({"2028-03-02", "T1", Status::InProgress, Status::Completed, "Repaired"});
+    ostringstream output;
+    moved.display(output);
+    const string text = output.str();
+    verify(text.find("Submitted") < text.find("Updated request details")
+           && text.find("Updated request details") < text.find("Assigned to T1")
+           && text.find("Assigned to T1") < text.find("T1 | In Progress -> Completed | Repaired")
+           && text.find("T1 | In Progress -> Completed | Repaired") != string::npos && text.find("Withdrawn") == string::npos,
+           "Displayed history out of order or shared across copies");
+    ok("D14", "Independent copies, moved lists and ordered display verified");
+
+    rejected([&]{ list.append({"2028-03-03", "R1", Status::Cancelled, Status::Pending, "Reopen"}); });
+    rejected([&]{ moved.append({"2028-03-03", "T1", Status::Completed, Status::Completed, "Repeat"}); });
+    list.clear();
+    list.append(first);
+    for (int i = 0; i < 20000; ++i) edit(first.date, "Updated request details");
+    verify(list.size() == 20001, "Long history lost entries");
+    list.clear();
+    list.clear();
+    list.append(first);
+    verify(list.size() == 1 && list.lastStatus() == Status::Pending, "History reuse failed");
+    ok("D15", "Closed states protected and a 20001-node list cleared and reused");
 }
 }
 
@@ -172,6 +225,7 @@ int main() {
                && workload.str().find("Open jobs 0")!=string::npos
                && workload.str().find("Open jobs 1")!=string::npos, "Incorrect lists");
         ok("D12","One active, one completed, technician loads 0 and 1, no closed dispatch");
+        historyTests();
         return 0;
     } catch (const exception& error) {
         cerr << "TEST FAILED: " << error.what() << '\n';

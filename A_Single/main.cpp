@@ -354,24 +354,42 @@ struct ServiceHistory {
     std::string notes;
 };
 
-// Each request owns its own list. Clients can traverse it but cannot relink nodes.
+// ===== M4_Service/HistoryList.h =====
+// Member 3 (Lim Chin Hong). Each request owns one singly linked list.
+// ServiceHistory keeps the actor and both states separate from the repair note.
 class HistoryList {
-    struct Node {
+private:
+    struct HistoryNode {
         ServiceHistory entry;
-        Node* next;
+        HistoryNode* next;
     };
-    Node* head = nullptr;
-    Node* tail = nullptr;
+
+    HistoryNode* head = nullptr;  // Oldest entry
+    HistoryNode* tail = nullptr;  // Newest entry
     std::size_t count = 0;
+
+    void swap(HistoryList& other) noexcept;
+
 public:
     HistoryList() = default;
-    HistoryList(const HistoryList&) = delete;
-    HistoryList& operator=(const HistoryList&) = delete;
     ~HistoryList();
-    void append(const ServiceHistory& entry);
+
+    // Copies need independent nodes. Moves transfer the chain to its new owner.
+    HistoryList(const HistoryList& other);
+    HistoryList(HistoryList&& other) noexcept;
+    HistoryList& operator=(HistoryList other) noexcept;
+
+    bool empty() const { return head == nullptr; }
     std::size_t size() const { return count; }
+    Status lastStatus() const { return tail ? tail->entry.after : Status::New; }
+
+    void append(const ServiceHistory& entry);
+    void display(std::ostream& out) const;
+    void clear() noexcept;
+
+    // FileStore saves these entries in the same order as the console displays them.
     template<class Visitor> void forEach(Visitor visit) const {
-        for (const Node* p = head; p; p = p->next) visit(p->entry);
+        for (const HistoryNode* p = head; p; p = p->next) visit(p->entry);
     }
 };
 
@@ -435,7 +453,6 @@ void MaintenanceRequest::validateDetails(const string& location, const string& c
 
 // State and its evidence change together. The service checks actor permissions.
 void MaintenanceRequest::record(const string& actor, Status next, const string& notes) {
-    check::text(notes, "Notes", 500);
     history.append({check::today(), actor, state, next, notes});
     state = next;
 }
@@ -455,14 +472,7 @@ void MaintenanceRequest::display(ostream& out, const string& onDate, bool withHi
         << "\n  Requester " << ownerId << " | Technician " << (techId.empty() ? "-" : techId)
         << " | Target " << (targetDate.empty() ? "unset" : targetDate)
         << "\n  " << description << '\n';
-    if (withHistory) {
-        out << "  Service history (" << history.size() << ")\n";
-        history.forEach([&out](const ServiceHistory& item) {
-            out << "  " << item.date << " | " << item.actor << " | "
-                << statusName(item.before) << " -> " << statusName(item.after)
-                << " | " << item.notes << '\n';
-        });
-    }
+    if (withHistory) history.display(out);
 }
 
 // ===== M3_Dispatch/PendingQueue.h =====
@@ -868,6 +878,94 @@ PendingQueue::~PendingQueue() {
     while (head) dequeue();
 }
 
+// ===== M4_Service/HistoryList.cpp =====
+// Adapted from Lim Chin Hong's addRecord. The session checks who may act.
+// Editing details, setting a target or adding a note can repeat an open state.
+static bool validHistoryStep(Status before, Status after) {
+    switch (before) {
+        case Status::New:
+            return after == Status::Pending;
+        case Status::Pending:
+            return after == Status::Pending || after == Status::InProgress ||
+                   after == Status::Cancelled;
+        case Status::InProgress:
+            return after == Status::InProgress || after == Status::Completed;
+        case Status::Completed:
+        case Status::Cancelled:
+            return false;
+    }
+    return false;
+}
+
+void HistoryList::append(const ServiceHistory& entry) {
+    check::date(entry.date);
+    check::text(entry.notes, "Notes", 500);
+    if (tail) {
+        check::rule(entry.date >= tail->entry.date, "History dates must be in chronological order.");
+        check::rule(entry.before == lastStatus(), "Broken history chain.");
+    }
+    check::rule(validHistoryStep(entry.before, entry.after), "Invalid history transition.");
+
+    // Allocate only after validation. The new final node always points to null.
+    HistoryNode* node = new HistoryNode{entry, nullptr};
+    if (empty()) {
+        head = node;
+    } else {
+        tail->next = node;
+    }
+    tail = node;
+    ++count;
+}
+
+void HistoryList::display(ostream& out) const {
+    out << "  Service history (" << size() << ")\n";
+    forEach([&out](const ServiceHistory& item) {
+        out << "  " << item.date << " | " << item.actor << " | "
+            << statusName(item.before) << " -> " << statusName(item.after)
+            << " | " << item.notes << '\n';
+    });
+}
+
+void HistoryList::clear() noexcept {
+    while (head) {
+        HistoryNode* old = head;
+        head = head->next;  // Save the link before releasing this node.
+        delete old;
+    }
+    tail = nullptr;
+    count = 0;
+}
+
+HistoryList::~HistoryList() {
+    clear();
+}
+
+void HistoryList::swap(HistoryList& other) noexcept {
+    std::swap(head, other.head);
+    std::swap(tail, other.tail);
+    std::swap(count, other.count);
+}
+
+HistoryList::HistoryList(const HistoryList& other) {
+    // A temporary releases any nodes already allocated if copying fails.
+    HistoryList copy;
+    for (const HistoryNode* p = other.head; p; p = p->next) {
+        copy.append(p->entry);
+    }
+    swap(copy);
+}
+
+HistoryList::HistoryList(HistoryList&& other) noexcept {
+    swap(other);
+}
+
+// A value parameter makes an independent copy or accepts a moved list.
+// On return, its destructor releases this object's former nodes.
+HistoryList& HistoryList::operator=(HistoryList other) noexcept {
+    swap(other);
+    return *this;
+}
+
 // ===== M4_Service/HistoryValidation.cpp =====
 // Replay the permitted transitions. Verify both the actors and the final fields.
 void FileStore::checkHistory(const MaintenanceSystem& system, const MaintenanceRequest& job) {
@@ -961,23 +1059,6 @@ string statusName(Status status) {
         case Status::Cancelled:  return "Cancelled";
     }
     throw invalid_argument("Unknown status.");
-}
-
-void HistoryList::append(const ServiceHistory& entry) {
-    Node* node = new Node{entry, nullptr};
-    if (tail) tail->next = node;
-    else head = node;
-    tail = node;
-    ++count;
-}
-
-HistoryList::~HistoryList() {
-    // Iteration avoids a deep recursive destructor for long histories.
-    while (head) {
-        Node* old = head;
-        head = head->next;
-        delete old;
-    }
 }
 
 // ===== M4_Service/TechnicianMenu.cpp =====
